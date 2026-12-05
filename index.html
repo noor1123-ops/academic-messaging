@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نظام المراسلة الأكاديمي </title>
+    <style>
+        /* ==================== 1. المتغيرات والتنسيقات الأساسية ==================== */
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #0f172a;
+            --primary-light: #eff6ff;
+            --accent: #0284c7;
+            --emerald: #059669;
+            --amber-bg: #fef3c7;
+            --amber-text: #92400e;
+            --rose: #e11d48;
+            --bg-main: #f1f5f9;
+            --bg-chat: #e2e8f0;
+            --white: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            width: 100%;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .hidden { display: none !important; }
+        button { cursor: pointer; border: none; font-family: inherit; transition: transform 0.12s ease, background-color 0.15s ease; }
+        button:active { transform: scale(0.97); }
+        input, select { font-family: inherit; }
+
+        /* شريط التمرير */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 99px; }
+
+        /* إشعار Toast منبثق */
+        #toastBanner {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.96);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        /* ==================== 2. شاشة تسجيل الدخول ==================== */
+        #authScreen {
+            width: 100%;
+            height: 100dvh;
+            overflow-y: auto;
+            background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+            padding: 16px 12px 110px 12px;
+        }
+
+        .auth-card {
+            max-width: 440px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: var(--white);
+            padding: 22px 18px;
+            text-align: center;
+        }
+
+        .auth-logo {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 10px auto;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .auth-header h1 { margin: 0; font-size: 20px; font-weight: 800; }
+        .auth-header p { margin: 6px 0 0 0; font-size: 12.5px; color: #cbd5e1; }
+
+        .auth-body { padding: 18px; }
+
+        .auth-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+
+        .auth-tab-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 700;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .auth-tab-btn.active {
+            background: var(--white);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .form-control {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #f8fafc;
+            outline: none;
+        }
+        .form-control:focus { border-color: var(--primary); background: var(--white); }
+
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .btn-primary-full {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 800;
+            border-radius: 12px;
+            margin-top: 4px;
+        }
+        .btn-emerald-full {
+            width: 100%;
+            padding: 12px;
+            background: var(--emerald);
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 800;
+            border-radius: 12px;
+            margin-top: 4px;
+        }
+
+        /* أزرار الدخول الفوري */
+        .quick-login-box {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .quick-login-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .preset-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            text-align: right;
+        }
+        .preset-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+        .preset-info { display: flex; align-items: center; gap: 10px; }
+        .avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .preset-name { font-size: 13.5px; font-weight: 800; color: var(--text-main); }
+        .badge-prof { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--amber-bg); color: var(--amber-text); }
+        .badge-stud { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #d1fae5; color: #065f46; }
+        .preset-arrow { font-size: 12px; font-weight: 800; color: var(--primary); }
+
+        /* ==================== 3. واجهة التطبيق الرئيسية ==================== */
+        #mainApp {
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-main);
+        }
+
+        /* الشريط العلوي */
+        .top-navbar {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+            z-index: 20;
+        }
+
+        .nav-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .nav-brand-icon {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: rgba(59, 130, 246, 0.25);
+            display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+        }
+        .nav-brand-title { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .nav-status { font-size: 10.5px; color: #38bdf8; display: flex; align-items: center; gap: 5px; }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; display: inline-block; }
+
+        .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .nav-btn {
+            padding: 7px 10px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-switch { background: #0284c7; }
+        .btn-share { background: #1d4ed8; }
+        .btn-logout { background: #e11d48; }
+
+        /* جسم التطبيق */
+        .app-workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* القائمة الجانبية */
+        #sidebarPanel {
+            width: 100%;
+            background: var(--white);
+            border-left: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            #sidebarPanel { width: 340px; }
+        }
+
+        .user-bar {
+            padding: 10px 12px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .btn-new-group {
+            padding: 8px 12px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .search-filter-box { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; }
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-size: 12.5px;
+            outline: none;
+            margin-bottom: 8px;
+        }
+        .search-input:focus { background: var(--white); border-color: var(--primary); }
+
+        .filter-row { display: flex; gap: 4px; }
+        .filter-chip {
+            flex: 1;
+            padding: 6px 4px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: transparent;
+            color: var(--text-muted);
+        }
+        .filter-chip.active { background: #dbeafe; color: var(--primary); }
+
+        #sidebarList { flex: 1; overflow-y: auto; }
+        .list-section-header {
+            padding: 6px 12px;
+            background: #f8fafc;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-muted);
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .chat-list-item {
+            width: 100%;
+            padding: 11px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--white);
+            border-bottom: 1px solid #f1f5f9;
+            text-align: right;
+        }
+        .chat-list-item:hover { background: #f8fafc; }
+        .chat-list-item.active { background: #eff6ff; border-right: 4px solid var(--primary); }
+        .chat-item-body { flex: 1; min-width: 0; }
+        .chat-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .chat-item-name { font-size: 13.5px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-item-sub { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; display: flex; align-items: center; justify-content: space-between; }
+        .unread-badge { background: var(--primary); color: #fff; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; }
+
+        /* ==================== 4. شاشة المحادثة النشطة ==================== */
+        #chatPanel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background-color: #e6ecf5;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 18px 18px;
+            min-width: 0;
+        }
+
+        @media (max-width: 767px) {
+            #chatPanel.mobile-hidden { display: none !important; }
+            #sidebarPanel.mobile-hidden { display: none !important; }
+        }
+
+        #emptyChatState {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+
+        #activeChatContainer {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--white);
+            padding: 9px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .chat-header-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .btn-back-mobile {
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 800;
+        }
+        @media (min-width: 768px) { .btn-back-mobile { display: none; } }
+
+        .btn-members {
+            padding: 6px 10px;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        /* شريط الإعلان المثبت */
+        #pinnedBanner {
+            background: #fef3c7;
+            border-bottom: 1px solid #fde68a;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: #78350f;
+            flex-shrink: 0;
+        }
+
+        /* منطقة الرسائل */
+        #messagesFeed {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg-row { display: flex; width: 100%; }
+        .msg-row.mine { justify-content: flex-start; }
+        .msg-row.theirs { justify-content: flex-end; }
+
+        .msg-bubble {
+            max-width: 84%;
+            padding: 10px 13px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            word-wrap: break-word;
+        }
+        @media (min-width: 768px) { .msg-bubble { max-width: 68%; } }
+
+        .msg-row.mine .msg-bubble {
+            background: var(--primary);
+            color: var(--white);
+            border-top-right-radius: 4px;
+        }
+        .msg-row.theirs .msg-bubble {
+            background: var(--white);
+            color: var(--text-main);
+            border: 1px solid #e2e8f0;
+            border-top-left-radius: 4px;
+        }
+
+        .msg-sender-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+        .msg-text { font-size: 13.5px; line-height: 1.5; margin: 0; white-space: pre-wrap; }
+        .msg-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 5px;
+            font-size: 10px;
+            opacity: 0.8;
+        }
+        .btn-pin-msg { background: transparent; color: inherit; font-size: 10px; padding: 0; text-decoration: underline; }
+
+        .msg-img {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 10px;
+            display: block;
+            margin-bottom: 6px;
+            cursor: zoom-in;
+        }
+
+        .msg-file-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 11px;
+            text-decoration: none;
+            margin-bottom: 6px;
+        }
+        .msg-row.mine .msg-file-card { background: rgba(255, 255, 255, 0.14); color: #fff; }
+        .msg-row.theirs .msg-file-card { background: #f1f5f9; color: var(--text-main); border: 1px solid #e2e8f0; }
+
+        .voice-player-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            width: 205px;
+            margin-bottom: 5px;
+            text-align: right;
+        }
+        .msg-row.mine .voice-player-btn { background: rgba(255, 255, 255, 0.16); color: #fff; }
+        .msg-row.theirs .voice-player-btn { background: #f1f5f9; color: var(--text-main); }
+
+        /* شريط الإرفاق السريع */
+        .quick-attach-strip {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        .quick-attach-btn {
+            padding: 5px 10px;
+            background: var(--white);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* معاينة المرفق قبل الإرسال */
+        #attachmentPreviewBar {
+            background: #dbeafe;
+            border-top: 1px solid #93c5fd;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e3a8a;
+            flex-shrink: 0;
+        }
+
+        /* شريط التسجيل الصوتي */
+        #voiceRecordingBar {
+            background: #ffe4e6;
+            border-top: 1px solid #fecdd3;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        @keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #e11d48; display: inline-block; animation: pulseRec 1s infinite; }
+
+        /* شريط كتابة الرسالة */
+        #messageComposerBar {
+            background: var(--white);
+            border-top: 1px solid #e2e8f0;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .tool-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .tool-icon-btn:hover { background: #e2e8f0; }
+
+        #messageTextInput {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 13px;
+            background: #f1f5f9;
+            border: 1.5px solid transparent;
+            border-radius: 14px;
+            font-size: 14px;
+            outline: none;
+        }
+        #messageTextInput:focus { background: var(--white); border-color: var(--primary); }
+
+        .btn-send-msg {
+            padding: 10px 15px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 13px;
+            font-size: 13.5px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        /* ==================== 5. النوافذ المنبثقة (Modals) ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-head {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+        .modal-close { background: transparent; color: #fff; font-size: 18px; font-weight: 800; }
+        .modal-body { padding: 16px; max-height: 75dvh; overflow-y: auto; }
+
+        .checklist-box {
+            max-height: 190px;
+            overflow-y: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+        .checklist-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 11px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+
+        #imageLightboxModal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #lightboxImg { max-width: 100%; max-height: 88dvh; border-radius: 14px; }
+    </style>
+</head>
+<body>
+
+    <!-- إشعار منبثق -->
+    <div id="toastBanner" class="hidden"></div>
+
+    <!-- ==================== 1. شاشة تسجيل الدخول ==================== -->
+    <div id="authScreen">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">🎓</div>
+                <h1>نظام المراسلة الأكاديمي</h1>
+                <p>تواصل فوري ومجموعات دراسية بين الأساتذة والطلبة</p>
+            </div>
+
+            <div class="auth-body">
+                <div class="auth-tabs">
+                    <button type="button" id="tabLogin" class="auth-tab-btn active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+                    <button type="button" id="tabRegister" class="auth-tab-btn" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
+                </div>
+
+                <!-- نموذج تسجيل الدخول -->
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>البريد الإلكتروني الجامعي</label>
+                        <input type="email" id="loginEmail" class="form-control" required placeholder="example@univ.edu.iq" dir="ltr">
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="loginPassword" class="form-control" required placeholder="••••••" dir="ltr">
+                    </div>
+                    <button type="submit" class="btn-primary-full">دخول إلى المنصة</button>
+                </form>
+
+                <!-- نموذج إنشاء حساب -->
+                <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>الاسم الكامل *</label>
+                        <input type="text" id="regName" class="form-control" required placeholder="مثال: زينب حسن أو د. علي">
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>الصفة الأكاديمية *</label>
+                            <select id="regRole" class="form-control">
+                                <option value="student">طالب جامعي</option>
+                                <option value="professor">أستاذ جامعي</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>القسم / المرحلة *</label>
+                            <input type="text" id="regDept" class="form-control" required placeholder="برمجيات - مرحلة 4">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>البريد الإلكتروني *</label>
+                        <input type="email" id="regEmail" class="form-control" required placeholder="user@univ.edu.iq" dir="ltr">
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور (6 أحرف على الأقل) *</label>
+                        <input type="password" id="regPassword" class="form-control" required minlength="6" placeholder="••••••" dir="ltr">
+                    </div>
+                    <button type="submit" class="btn-emerald-full">إنشاء الحساب والدخول الآن</button>
+                </form>
+
+                <!-- أزرار الدخول الفوري (5 حسابات) -->
+                <div class="quick-login-box">
+                    <div class="quick-login-title">⚡ دخول فوري بضغطة واحدة (اضغط على أي حساب):</div>
+                    <div id="presetAccountsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. واجهة التطبيق الرئيسية ==================== -->
+    <div id="mainApp" class="hidden">
+        <!-- الشريط العلوي -->
+        <header class="top-navbar">
+            <div class="nav-brand">
+                <div class="nav-brand-icon">💬</div>
+                <div style="min-width:0;">
+                    <div class="nav-brand-title">المراسلة الأكاديمية</div>
+                    <div class="nav-status">
+                        <span class="status-dot" id="cloudDot"></span>
+                        <span id="cloudText">نشط وجاهز للمراسلة</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <button type="button" class="nav-btn btn-switch" onclick="openQuickSwitchModal()" title="تبديل الحساب للتجربة">
+                    🔄 تبديل حساب
+                </button>
+                <button type="button" class="nav-btn btn-share" onclick="copyShareLink()" title="نسخ رابط المنصة">
+                    🔗 رابط
+                </button>
+                <button type="button" class="nav-btn btn-logout" onclick="handleLogout()" title="تسجيل الخروج">
+                    خروج
+                </button>
+            </div>
+        </header>
+
+        <!-- جسم التطبيق -->
+        <div class="app-workspace">
+            <!-- القائمة الجانبية -->
+            <aside id="sidebarPanel">
+                <div class="user-bar">
+                    <div id="currentUserCard" style="display:flex;align-items:center;gap:9px;min-width:0;"></div>
+                    <button type="button" class="btn-new-group" onclick="openCreateGroupModal()">+ مجموعة جديدة</button>
+                </div>
+
+                <div class="search-filter-box">
+                    <input type="text" id="sidebarSearchInput" class="search-input" oninput="renderSidebarList()" placeholder="بحث عن أستاذ، طالب، أو مجموعة...">
+                    <div class="filter-row">
+                        <button type="button" id="filterAll" class="filter-chip active" onclick="setSidebarFilter('all')">الكل</button>
+                        <button type="button" id="filterGroups" class="filter-chip" onclick="setSidebarFilter('groups')">المجموعات</button>
+                        <button type="button" id="filterProfs" class="filter-chip" onclick="setSidebarFilter('professors')">الأساتذة</button>
+                        <button type="button" id="filterStudents" class="filter-chip" onclick="setSidebarFilter('students')">الطلبة</button>
+                    </div>
+                </div>
+
+                <div id="sidebarList"></div>
+            </aside>
+
+            <!-- شاشة المحادثة -->
+            <main id="chatPanel" class="mobile-hidden">
+                <!-- شاشة الترحيب -->
+                <div id="emptyChatState">
+                    <div style="font-size:48px;margin-bottom:10px;">📚</div>
+                    <h2 style="margin:0;font-size:17px;font-weight:800;">اختر محادثة أو مجموعة دراسية</h2>
+                    <p style="margin:6px 0 0 0;font-size:13px;color:#64748b;max-width:320px;">
+                        يمكنك مراسلة الأساتذة والطلبة، إنشاء مجموعات دراسية، وإرسال الصور والملفات والرسائل الصوتية.
+                    </p>
+                </div>
+
+                <!-- حاوية المحادثة النشطة -->
+                <div id="activeChatContainer" class="hidden">
+                    <div class="chat-header">
+                        <div class="chat-header-right">
+                            <button type="button" class="btn-back-mobile" onclick="closeChatMobile()">→ رجوع</button>
+                            <div id="chatHeaderAvatar" class="avatar-circle"></div>
+                            <div style="min-width:0;">
+                                <div id="chatHeaderTitle" style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                                <div id="chatHeaderSubtitle" style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                            </div>
+                        </div>
+                        <button type="button" id="groupMembersBtn" class="btn-members hidden" onclick="openGroupMembersModal()">👥 الأعضاء</button>
+                    </div>
+
+                    <!-- الإعلان المثبت -->
+                    <div id="pinnedBanner" class="hidden">
+                        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            📌 <strong id="pinnedBannerText"></strong>
+                        </div>
+                        <button type="button" onclick="unpinMessage()" style="background:#fde68a;color:#78350f;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;">إلغاء</button>
+                    </div>
+
+                    <!-- قائمة الرسائل -->
+                    <div id="messagesFeed"></div>
+
+                    <!-- شريط الإرفاق السريع للتجربة -->
+                    <div class="quick-attach-strip">
+                        <span style="font-size:11px;font-weight:800;color:#64748b;flex-shrink:0;">إرفاق سريع:</span>
+                        <button type="button" class="quick-attach-btn" onclick="attachSampleBoardImage()">🖼️ صورة سبورة تجريبية</button>
+                        <button type="button" class="quick-attach-btn" onclick="attachSampleLecturePdf()">📄 محاضرة PDF جاهزة</button>
+                    </div>
+
+                    <!-- شريط معاينة المرفق -->
+                    <div id="attachmentPreviewBar" class="hidden">
+                        <div id="attachmentPreviewContent" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+                        <button type="button" onclick="clearAttachment()" style="background:#fecdd3;color:#9f1239;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:800;">حذف ✕</button>
+                    </div>
+
+                    <!-- شريط التسجيل الصوتي -->
+                    <div id="voiceRecordingBar" class="hidden">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="rec-dot"></span>
+                            <span style="font-size:12.5px;font-weight:800;color:#9f1239;">جاري التسجيل...</span>
+                            <span id="recordingTimerText" style="font-size:12px;font-weight:800;background:#fff;padding:2px 7px;border-radius:6px;color:#be123c;">00:00</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <button type="button" onclick="cancelVoiceRecording()" style="padding:6px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:700;">إلغاء</button>
+                            <button type="button" onclick="stopAndSendVoiceRecording()" style="padding:6px 12px;background:#e11d48;color:#fff;border-radius:9px;font-size:12px;font-weight:800;">إرسال الصوت ✓</button>
+                        </div>
+                    </div>
+
+                    <!-- شريط كتابة الرسالة -->
+                    <form id="messageComposerBar" onsubmit="handleSendMessage(event)">
+                        <input type="file" id="imageFileInput" accept="image/*" class="hidden" onchange="handleImageSelected(event)">
+                        <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.rar,.txt" class="hidden" onchange="handleDocSelected(event)">
+
+                        <button type="button" class="tool-icon-btn" onclick="document.getElementById('imageFileInput').click()" title="إرسال صورة">🖼️</button>
+                        <button type="button" class="tool-icon-btn" onclick="document.getElementById('docFileInput').click()" title="إرسال ملف">📎</button>
+                        <button type="button" class="tool-icon-btn" onclick="startVoiceRecording()" title="تسجيل صوت">🎤</button>
+
+                        <input type="text" id="messageTextInput" placeholder="اكتب رسالتك هنا...">
+                        <button type="submit" class="btn-send-msg">إرسال</button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== 3. نافذة إنشاء مجموعة جديدة ==================== -->
+    <div id="createGroupModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>إنشاء مجموعة دراسية جديدة</h3>
+                <button type="button" class="modal-close" onclick="closeCreateGroupModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleCreateGroup(event)">
+                    <div class="form-group">
+                        <label>اسم المجموعة الدراسية *</label>
+                        <input type="text" id="newGroupName" class="form-control" required placeholder="مثال: مشروع التخرج - هندسة البرمجيات">
+                    </div>
+                    <div class="form-group">
+                        <label>وصف المجموعة (اختياري)</label>
+                        <input type="text" id="newGroupDesc" class="form-control" placeholder="مناقشة المحاضرات والواجبات">
+                    </div>
+                    <div class="form-group">
+                        <label>اختر الطلبة والأساتذة المشاركين *</label>
+                        <div id="groupMembersChecklist" class="checklist-box"></div>
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:12px;">
+                        <button type="button" onclick="closeCreateGroupModal()" style="flex:1;padding:11px;background:#f1f5f9;border-radius:11px;font-weight:800;">إلغاء</button>
+                        <button type="submit" style="flex:1;padding:11px;background:#1e3a8a;color:#fff;border-radius:11px;font-weight:800;">إنشاء المجموعة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. نافذة أعضاء المجموعة ==================== -->
+    <div id="groupMembersModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="groupMembersModalTitle">أعضاء المجموعة</h3>
+                <button type="button" class="modal-close" onclick="closeGroupMembersModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="currentGroupMembersList" class="checklist-box" style="margin-bottom:14px;"></div>
+                <div id="addMemberSection">
+                    <label style="display:block;font-size:12px;font-weight:800;margin-bottom:6px;">إضافة طالب أو أستاذ جديد للمجموعة:</label>
+                    <div style="display:flex;gap:6px;">
+                        <select id="addMemberSelect" class="form-control" style="flex:1;padding:8px;"></select>
+                        <button type="button" onclick="handleAddMemberToGroup()" style="padding:8px 14px;background:#059669;color:#fff;border-radius:10px;font-weight:800;font-size:12px;">إضافة +</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. نافذة التبديل السريع بين الحسابات ==================== -->
+    <div id="quickSwitchModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>🔄 تبديل الحساب للتجربة الفورية</h3>
+                <button type="button" class="modal-close" onclick="closeQuickSwitchModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:12px;color:#475569;margin:0 0 10px 0;">اختر أي حساب للدخول به فوراً وتجربة استقبال الرسائل:</p>
+                <div id="quickSwitchList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. عارض الصور المكبر ==================== -->
+    <div id="imageLightboxModal" class="hidden" onclick="closeImageLightbox()">
+        <img id="lightboxImg" src="" alt="معاينة الصورة">
+    </div>
+
+    <!-- ==================== 7. السكربت الرئيسي (Vanilla JS خالص 100%) ==================== -->
+    <script>
+        // 1. مخزن بيانات آمن في الذاكرة + localStorage احتياطي بدون أي أخطاء
+        const memoryCache = {};
+        const SafeStore = {
+            get(key, fallback) {
+                try {
+                    const raw = window.localStorage.getItem(key);
+                    if (raw !== null) return JSON.parse(raw);
+                } catch (e) {}
+                return (key in memoryCache) ? memoryCache[key] : fallback;
+            },
+            set(key, val) {
+                memoryCache[key] = val;
+                try {
+                    window.localStorage.setItem(key, JSON.stringify(val));
+                } catch (e) {}
+            }
+        };
+
+        // 2. الحسابات الافتراضية الخمسة
+        const PRESET_ACCOUNTS = [
+            { id: 'acc_prof_ahmed', email: 'prof_ahmed@univ.edu.iq', name: 'د. أحمد المنصور', role: 'professor', department: 'علوم الحاسوب', color: '#1e3a8a', password: '123' },
+            { id: 'acc_prof_layla', email: 'prof_layla@univ.edu.iq', name: 'د. ليلى العبيدي', role: 'professor', department: 'أمن الشبكات', color: '#4338ca', password: '123' },
+            { id: 'acc_noor', email: 'noor@student.univ.edu.iq', name: 'نور وادي حسين', role: 'student', department: 'برمجيات مرحلة رابعة', color: '#059669', password: '123' },
+            { id: 'acc_zainab', email: 'zainab@student.univ.edu.iq', name: 'زينب حسن', role: 'student', department: 'برمجيات مرحلة رابعة', color: '#db2777', password: '123' },
+            { id: 'acc_mustafa', email: 'mustafa@student.univ.edu.iq', name: 'مصطفى كريم', role: 'student', department: 'برمجيات مرحلة رابعة', color: '#0284c7', password: '123' }
+        ];
+
+        // 3. حالة التطبيق
+        const AppState = {
+            currentUser: null,
+            users: SafeStore.get('acad_users_v3', [...PRESET_ACCOUNTS]),
+            chats: SafeStore.get('acad_chats_v3', [
+                {
+                    id: 'group_general_academic',
+                    type: 'group',
+                    name: 'القناة الأكاديمية العامة - جميع الطلبة والأساتذة',
+                    description: 'مجموعة مشتركة للتواصل الفوري ومشاركة المحاضرات والإعلانات',
+                    members: PRESET_ACCOUNTS.map(u => u.id),
+                    pinnedText: 'أهلاً بكم في منصة المراسلة الأكاديمية!',
+                    lastMessageText: 'أهلاً بكم في القناة الأكاديمية العامة',
+                    updatedAt: Date.now()
+                }
+            ]),
+            messagesMap: SafeStore.get('acad_msgs_v3', {
+                'group_general_academic': [
+                    {
+                        id: 'msg_init_1',
+                        senderId: 'acc_prof_ahmed',
+                        senderName: 'د. أحمد المنصور',
+                        type: 'text',
+                        text: 'أهلاً بكم أعزائي الطلبة والأساتذة. يمكنكم هنا إرسال الرسائل، الصور، الملفات، والتسجيلات الصوتية أو إنشاء مجموعات دراسية جديدة.',
+                        createdAtMs: Date.now() - 120000
+                    }
+                ]
+            }),
+            activeChatId: null,
+            filter: 'all',
+            unread: {},
+            cloudSyncFn: null
+        };
+
+        let pendingAttachment = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordingTimer = null;
+        let recordingSeconds = 0;
+
+        function saveAll() {
+            SafeStore.set('acad_users_v3', AppState.users);
+            SafeStore.set('acad_chats_v3', AppState.chats);
+            SafeStore.set('acad_msgs_v3', AppState.messagesMap);
+        }
+
+        function esc(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function getInitials(name) {
+            const parts = String(name || 'م').trim().split(/\s+/);
+            return parts.length >= 2 ? (parts[0][0] + ' ' + parts[1][0]) : parts[0].slice(0, 2);
+        }
+
+        function getUserById(uid) {
+            return AppState.users.find(u => u.id === uid) || { id: uid, name: 'مستخدم أكاديمي', role: 'student', department: 'القسم العام', color: '#475569' };
+        }
+
+        function formatTime(ms) {
+            if (!ms) return '';
+            const d = new Date(ms);
+            const h = String(d.getHours()).padStart(2, '0');
+            const m = String(d.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        // ==================== 4. تهيئة أزرار الدخول الفوري ====================
+        function renderPresetLoginButtons() {
+            const container = document.getElementById('presetAccountsList');
+            if (!container) return;
+            container.innerHTML = AppState.users.slice(0, 6).map(u => {
+                const badge = u.role === 'professor'
+                    ? `<span class="badge-prof">أستاذ • ${esc(u.department)}</span>`
+                    : `<span class="badge-stud">طالب • ${esc(u.department)}</span>`;
+                return `
+                    <button type="button" class="preset-btn" onclick="loginAsUser('${esc(u.id)}')">
+                        <div class="preset-info">
+                            <div class="avatar-circle" style="background-color:${esc(u.color)}">${esc(getInitials(u.name))}</div>
+                            <div>
+                                <div class="preset-name">${esc(u.name)}</div>
+                                ${badge}
+                            </div>
+                        </div>
+                        <span class="preset-arrow">دخول ←</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('tabLogin').classList.toggle('active', isLogin);
+            document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+            document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+        }
+
+        function loginAsUser(userId) {
+            const user = getUserById(userId);
+            AppState.currentUser = user;
+
+            // التأكد من وجود المستخدم في القناة العامة
+            const gen = AppState.chats.find(c => c.id === 'group_general_academic');
+            if (gen && !gen.members.includes(user.id)) {
+                gen.members.push(user.id);
+                saveAll();
+            }
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+
+            renderCurrentUserCard();
+            renderSidebarList();
+
+            if (AppState.activeChatId) {
+                openChat(AppState.activeChatId);
+            } else if (window.innerWidth >= 768 && gen) {
+                openChat(gen.id);
+            } else {
+                closeChatMobile();
+            }
+
+            showToast(`تم الدخول بحساب: ${user.name}`);
+            if (typeof AppState.cloudSyncFn === 'function') {
+                AppState.cloudSyncFn('user', user);
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+
+            let user = AppState.users.find(u => (u.email || '').toLowerCase() === email);
+            if (!user) {
+                const name = email.split('@')[0] || 'مستخدم جديد';
+                user = {
+                    id: 'acc_' + Date.now(),
+                    email,
+                    password,
+                    name,
+                    role: 'student',
+                    department: 'القسم الأكاديمي',
+                    color: '#0284c7'
+                };
+                AppState.users.push(user);
+                saveAll();
+            }
+            loginAsUser(user.id);
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const role = document.getElementById('regRole').value;
+            const department = document.getElementById('regDept').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+
+            let existing = AppState.users.find(u => (u.email || '').toLowerCase() === email);
+            if (existing) {
+                existing.name = name;
+                existing.role = role;
+                existing.department = department;
+                saveAll();
+                loginAsUser(existing.id);
+                return;
+            }
+
+            const colors = ['#1e3a8a', '#059669', '#0284c7', '#7c3aed', '#db2777', '#b45309'];
+            const newUser = {
+                id: 'acc_' + Date.now(),
+                name,
+                role,
+                department,
+                email,
+                password,
+                color: role === 'professor' ? '#1e3a8a' : colors[Math.floor(Math.random() * colors.length)]
+            };
+            AppState.users.push(newUser);
+            saveAll();
+            loginAsUser(newUser.id);
+        }
+
+        function handleLogout() {
+            cancelVoiceRecording();
+            clearAttachment();
+            AppState.currentUser = null;
+            AppState.activeChatId = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            renderPresetLoginButtons();
+            showToast('تم تسجيل الخروج');
+        }
+
+        function openQuickSwitchModal() {
+            const list = document.getElementById('quickSwitchList');
+            list.innerHTML = AppState.users.map(u => {
+                const isCurrent = AppState.currentUser && AppState.currentUser.id === u.id;
+                const badge = u.role === 'professor'
+                    ? `<span class="badge-prof">أستاذ • ${esc(u.department)}</span>`
+                    : `<span class="badge-stud">طالب • ${esc(u.department)}</span>`;
+                return `
+                    <button type="button" class="preset-btn" style="${isCurrent ? 'border-color:#1e3a8a;background:#eff6ff;' : ''}" onclick="switchToAccountFromModal('${esc(u.id)}')">
+                        <div class="preset-info">
+                            <div class="avatar-circle" style="background-color:${esc(u.color)}">${esc(getInitials(u.name))}</div>
+                            <div>
+                                <div class="preset-name">${esc(u.name)} ${isCurrent ? '(الحالي)' : ''}</div>
+                                ${badge}
+                            </div>
+                        </div>
+                        <span class="preset-arrow">${isCurrent ? 'نشط ✓' : 'تبديل ←'}</span>
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('quickSwitchModal').classList.remove('hidden');
+        }
+
+        function closeQuickSwitchModal() {
+            document.getElementById('quickSwitchModal').classList.add('hidden');
+        }
+
+        function switchToAccountFromModal(uid) {
+            closeQuickSwitchModal();
+            loginAsUser(uid);
+        }
+
+        function copyShareLink() {
+            const temp = document.createElement('textarea');
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('تم نسخ رابط المنصة لمشاركته مع الطلبة والأساتذة');
+        }
+
+        // ==================== 5. القائمة الجانبية والمحادثات ====================
+        function renderCurrentUserCard() {
+            const card = document.getElementById('currentUserCard');
+            const u = AppState.currentUser;
+            if (!card || !u) return;
+            const roleBadge = u.role === 'professor'
+                ? `<span class="badge-prof">أستاذ جامعي</span>`
+                : `<span class="badge-stud">طالب جامعي</span>`;
+            card.innerHTML = `
+                <div class="avatar-circle" style="background-color:${esc(u.color)}">${esc(getInitials(u.name))}</div>
+                <div style="min-width:0;">
+                    <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.name)}</div>
+                    <div style="margin-top:2px;">${roleBadge}</div>
+                </div>
+            `;
+        }
+
+        function setSidebarFilter(f) {
+            AppState.filter = f;
+            document.getElementById('filterAll').classList.toggle('active', f === 'all');
+            document.getElementById('filterGroups').classList.toggle('active', f === 'groups');
+            document.getElementById('filterProfs').classList.toggle('active', f === 'professors');
+            document.getElementById('filterStudents').classList.toggle('active', f === 'students');
+            renderSidebarList();
+        }
+
+        function renderSidebarList() {
+            const container = document.getElementById('sidebarList');
+            const me = AppState.currentUser;
+            if (!container || !me) return;
+
+            const q = (document.getElementById('sidebarSearchInput').value || '').trim().toLowerCase();
+            let html = '';
+
+            // المجموعات الدراسية
+            if (AppState.filter === 'all' || AppState.filter === 'groups') {
+                const groups = AppState.chats
+                    .filter(c => c.type === 'group' && Array.isArray(c.members) && c.members.includes(me.id))
+                    .filter(g => !q || g.name.toLowerCase().includes(q))
+                    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+                if (groups.length > 0) {
+                    html += `<div class="list-section-header">المجموعات الدراسية (${groups.length})</div>`;
+                    groups.forEach(grp => {
+                        const activeCls = AppState.activeChatId === grp.id ? 'active' : '';
+                        const unread = AppState.unread[grp.id] || 0;
+                        html += `
+                            <button type="button" class="chat-list-item ${activeCls}" onclick="openChat('${esc(grp.id)}')">
+                                <div class="avatar-circle" style="background:#1e3a8a;border-radius:12px;">👥</div>
+                                <div class="chat-item-body">
+                                    <div class="chat-item-top">
+                                        <span class="chat-item-name">${esc(grp.name)}</span>
+                                        <span style="font-size:10px;color:#94a3b8;">${formatTime(grp.updatedAt)}</span>
+                                    </div>
+                                    <div class="chat-item-sub">
+                                        <span style="overflow:hidden;text-overflow:ellipsis;">${esc(grp.lastMessageText || grp.description)}</span>
+                                        ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
+                                    </div>
+                                </div>
+                            </button>
+                        `;
+                    });
+                }
+            }
+
+            // الأساتذة والطلبة
+            if (AppState.filter !== 'groups') {
+                const others = AppState.users
+                    .filter(u => u.id !== me.id)
+                    .filter(u => {
+                        if (AppState.filter === 'professors') return u.role === 'professor';
+                        if (AppState.filter === 'students') return u.role === 'student';
+                        return true;
+                    })
+                    .filter(u => !q || u.name.toLowerCase().includes(q) || (u.department || '').toLowerCase().includes(q));
+
+                if (others.length > 0) {
+                    html += `<div class="list-section-header">الأساتذة والطلبة (${others.length})</div>`;
+                    others.forEach(u => {
+                        const directId = 'direct_' + [me.id, u.id].sort().join('_');
+                        const directChat = AppState.chats.find(c => c.id === directId);
+                        const activeCls = AppState.activeChatId === directId ? 'active' : '';
+                        const unread = AppState.unread[directId] || 0;
+                        const tag = u.role === 'professor' ? `<span class="badge-prof">أستاذ</span>` : `<span class="badge-stud">طالب</span>`;
+
+                        html += `
+                            <button type="button" class="chat-list-item ${activeCls}" onclick="openDirectChat('${esc(u.id)}')">
+                                <div class="avatar-circle" style="background-color:${esc(u.color)}">${esc(getInitials(u.name))}</div>
+                                <div class="chat-item-body">
+                                    <div class="chat-item-top">
+                                        <span class="chat-item-name">${esc(u.name)}</span>
+                                        ${tag}
+                                    </div>
+                                    <div class="chat-item-sub">
+                                        <span style="overflow:hidden;text-overflow:ellipsis;">${esc(directChat?.lastMessageText || u.department)}</span>
+                                        ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
+                                    </div>
+                                </div>
+                            </button>
+                        `;
+                    });
+                }
+            }
+
+            container.innerHTML = html || `<div style="padding:24px;text-align:center;font-size:13px;color:#94a3b8;">لا توجد نتائج مطابقة</div>`;
+        }
+
+        function openDirectChat(otherUid) {
+            const me = AppState.currentUser;
+            if (!me) return;
+            const directId = 'direct_' + [me.id, otherUid].sort().join('_');
+            let chat = AppState.chats.find(c => c.id === directId);
+            if (!chat) {
+                chat = {
+                    id: directId,
+                    type: 'direct',
+                    members: [me.id, otherUid],
+                    pinnedText: '',
+                    lastMessageText: '',
+                    updatedAt: Date.now()
+                };
+                AppState.chats.push(chat);
+                saveAll();
+            }
+            openChat(directId);
+        }
+
+        function openChat(chatId) {
+            AppState.activeChatId = chatId;
+            AppState.unread[chatId] = 0;
+
+            document.getElementById('emptyChatState').classList.add('hidden');
+            document.getElementById('activeChatContainer').classList.remove('hidden');
+
+            // إظهار شاشة المحادثة على الموبايل
+            document.getElementById('sidebarPanel').classList.add('mobile-hidden');
+            document.getElementById('chatPanel').classList.remove('mobile-hidden');
+
+            renderChatHeader();
+            renderSidebarList();
+            renderMessagesFeed();
+        }
+
+        function closeChatMobile() {
+            AppState.activeChatId = null;
+            document.getElementById('chatPanel').classList.add('mobile-hidden');
+            document.getElementById('sidebarPanel').classList.remove('mobile-hidden');
+            renderSidebarList();
+        }
+
+        function renderChatHeader() {
+            const chat = AppState.chats.find(c => c.id === AppState.activeChatId);
+            const me = AppState.currentUser;
+            if (!chat || !me) return;
+
+            const avatarEl = document.getElementById('chatHeaderAvatar');
+            const titleEl = document.getElementById('chatHeaderTitle');
+            const subEl = document.getElementById('chatHeaderSubtitle');
+            const membersBtn = document.getElementById('groupMembersBtn');
+            const pinnedBanner = document.getElementById('pinnedBanner');
+            const pinnedText = document.getElementById('pinnedBannerText');
+
+            if (chat.type === 'group') {
+                avatarEl.textContent = '👥';
+                avatarEl.style.backgroundColor = '#1e3a8a';
+                titleEl.textContent = chat.name;
+                subEl.textContent = `${chat.members.length} مشارك • ${chat.description || 'مجموعة دراسية'}`;
+                membersBtn.classList.remove('hidden');
+            } else {
+                const otherUid = chat.members.find(id => id !== me.id) || me.id;
+                const other = getUserById(otherUid);
+                avatarEl.textContent = getInitials(other.name);
+                avatarEl.style.backgroundColor = other.color;
+                titleEl.textContent = other.name;
+                subEl.textContent = `${other.role === 'professor' ? 'أستاذ جامعي' : 'طالب جامعي'} • ${other.department}`;
+                membersBtn.classList.add('hidden');
+            }
+
+            if (chat.pinnedText) {
+                pinnedBanner.classList.remove('hidden');
+                pinnedText.textContent = chat.pinnedText;
+            } else {
+                pinnedBanner.classList.add('hidden');
+            }
+        }
+
+        // ==================== 6. عرض الرسائل والوسائط ====================
+        function renderMessagesFeed() {
+            const feed = document.getElementById('messagesFeed');
+            const me = AppState.currentUser;
+            const chatId = AppState.activeChatId;
+            if (!feed || !me || !chatId) return;
+
+            const msgs = AppState.messagesMap[chatId] || [];
+            if (msgs.length === 0) {
+                feed.innerHTML = `
+                    <div style="margin:auto;background:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;color:#64748b;box-shadow:var(--shadow-sm);">
+                        لا توجد رسائل بعد. اكتب رسالة أو أرفق صورة أو ملفاً أو صوتية!
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = msgs.map(msg => {
+                const isMine = msg.senderId === me.id;
+                const sender = getUserById(msg.senderId);
+                const roleBadge = sender.role === 'professor' ? `<span class="badge-prof">أستاذ</span>` : '';
+
+                let mediaHtml = '';
+                if (msg.type === 'image' && msg.dataUrl) {
+                    mediaHtml = `<img src="${msg.dataUrl}" class="msg-img" alt="صورة" onclick="openImageLightbox('${msg.dataUrl}')">`;
+                } else if (msg.type === 'file') {
+                    const fName = esc(msg.fileName || 'محاضرة_أكاديمية.pdf');
+                    const fSize = esc(msg.fileSize || 'PDF');
+                    const href = msg.dataUrl || '#';
+                    mediaHtml = `
+                        <a href="${href}" download="${fName}" class="msg-file-card">
+                            <span style="font-size:22px;">📄</span>
+                            <div style="min-width:0;flex:1;">
+                                <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fName}</div>
+                                <div style="font-size:10.5px;opacity:0.8;">${fSize} • اضغط للتحميل</div>
+                            </div>
+                        </a>
+                    `;
+                } else if (msg.type === 'voice') {
+                    const dur = esc(msg.duration || '00:05');
+                    if (msg.dataUrl) {
+                        mediaHtml = `
+                            <div style="margin-bottom:5px;">
+                                <div style="font-size:11px;font-weight:700;margin-bottom:3px;">🎤 رسالة صوتية (${dur})</div>
+                                <audio controls src="${msg.dataUrl}" style="height:32px;width:210px;max-width:100%;"></audio>
+                            </div>
+                        `;
+                    } else {
+                        mediaHtml = `
+                            <button type="button" class="voice-player-btn" onclick="playVoiceNote(this, '${dur}')">
+                                <span class="v-icon" style="font-size:15px;font-weight:800;">▶</span>
+                                <div style="flex:1;">
+                                    <div style="height:4px;background:currentColor;opacity:0.35;border-radius:99px;"></div>
+                                    <div style="font-size:11px;font-weight:800;margin-top:4px;">رسالة صوتية • ${dur}</div>
+                                </div>
+                            </button>
+                        `;
+                    }
+                }
+
+                const textHtml = msg.text ? `<p class="msg-text">${esc(msg.text)}</p>` : '';
+                const pinSummary = msg.text || (msg.type === 'file' ? `ملف: ${msg.fileName}` : msg.type === 'image' ? 'صورة مرفقة' : 'رسالة صوتية');
+
+                return `
+                    <div class="msg-row ${isMine ? 'mine' : 'theirs'}">
+                        <div class="msg-bubble">
+                            ${!isMine ? `
+                                <div class="msg-sender-line">
+                                    <span style="color:${esc(sender.color)}">${esc(msg.senderName || sender.name)}</span>
+                                    ${roleBadge}
+                                </div>
+                            ` : ''}
+                            ${mediaHtml}
+                            ${textHtml}
+                            <div class="msg-footer">
+                                <span>${formatTime(msg.createdAtMs)}</span>
+                                <button type="button" class="btn-pin-msg" onclick="pinMessage('${esc(pinSummary).replace(/'/g, "\\'")}')">📌 تثبيت</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function playVoiceNote(btn, dur) {
+            const icon = btn.querySelector('.v-icon');
+            if (!icon) return;
+            icon.textContent = '⏸';
+            showToast(`تشغيل الرسالة الصوتية (${dur})`);
+            setTimeout(() => { icon.textContent = '▶'; }, 2400);
+        }
+
+        function openImageLightbox(src) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('imageLightboxModal').classList.remove('hidden');
+        }
+
+        function closeImageLightbox() {
+            document.getElementById('imageLightboxModal').classList.add('hidden');
+        }
+
+        function pinMessage(text) {
+            const chat = AppState.chats.find(c => c.id === AppState.activeChatId);
+            if (!chat) return;
+            chat.pinnedText = text;
+            saveAll();
+            renderChatHeader();
+            showToast('تم تثبيت الإعلان أعلى المحادثة');
+        }
+
+        function unpinMessage() {
+            const chat = AppState.chats.find(c => c.id === AppState.activeChatId);
+            if (!chat) return;
+            chat.pinnedText = '';
+            saveAll();
+            renderChatHeader();
+        }
+
+        // ==================== 7. الصور والملفات والصوتيات ====================
+        function showAttachmentPreview(htmlText) {
+            document.getElementById('attachmentPreviewContent').innerHTML = htmlText;
+            document.getElementById('attachmentPreviewBar').classList.remove('hidden');
+        }
+
+        function clearAttachment() {
+            pendingAttachment = null;
+            document.getElementById('attachmentPreviewBar').classList.add('hidden');
+            document.getElementById('imageFileInput').value = '';
+            document.getElementById('docFileInput').value = '';
+        }
+
+        function compressImage(file, maxW = 750, quality = 0.75) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxW / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(ev.target.result);
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleImageSelected(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const dataUrl = await compressImage(file);
+            pendingAttachment = { type: 'image', dataUrl, fileName: file.name };
+            showAttachmentPreview(`🖼️ صورة جاهزة للإرسال: ${esc(file.name)}`);
+        }
+
+        function handleDocSelected(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const kb = Math.max(1, Math.round(file.size / 1024));
+            const sizeLabel = kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                pendingAttachment = {
+                    type: 'file',
+                    fileName: file.name,
+                    fileSize: sizeLabel,
+                    dataUrl: file.size <= 800 * 1024 ? ev.target.result : ''
+                };
+                showAttachmentPreview(`📄 ملف جاهز: ${esc(file.name)} (${sizeLabel})`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function attachSampleBoardImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 340;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f3d2e';
+            ctx.fillRect(0, 0, 600, 340);
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(4, 4, 592, 332);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Tahoma, Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('ملخص محاضرة هندسة البرمجيات', 300, 95);
+            ctx.font = '17px Tahoma, Arial';
+            ctx.fillStyle = '#a7f3d0';
+            ctx.fillText('1. تحليل المتطلبات وتصميم النظام', 300, 160);
+            ctx.fillText('2. قواعد البيانات الموزعة والتزامن', 300, 210);
+            ctx.fillText('3. موعد تسليم التقرير: الأحد القادم', 300, 260);
+
+            pendingAttachment = {
+                type: 'image',
+                dataUrl: canvas.toDataURL('image/jpeg', 0.8),
+                fileName: 'سبورة_المحاضرة.jpg'
+            };
+            showAttachmentPreview('🖼️ صورة سبورة المحاضرة جاهزة للإرسال');
+        }
+
+        function attachSampleLecturePdf() {
+            const text = 'ملخص المحاضرة الرابعة - هندسة البرمجيات\nإعداد القسم الأكاديمي';
+            const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+            pendingAttachment = {
+                type: 'file',
+                fileName: 'محاضرة_هندسة_البرمجيات_4.pdf',
+                fileSize: '420 KB',
+                dataUrl
+            };
+            showAttachmentPreview('📄 ملف المحاضرة جاهز: محاضرة_هندسة_البرمجيات_4.pdf');
+        }
+
+        async function startVoiceRecording() {
+            recordingSeconds = 0;
+            recordedChunks = [];
+            document.getElementById('recordingTimerText').textContent = '00:00';
+            document.getElementById('messageComposerBar').classList.add('hidden');
+            document.getElementById('voiceRecordingBar').classList.remove('hidden');
+
+            recordingTimer = setInterval(() => {
+                recordingSeconds++;
+                const m = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+                const s = String(recordingSeconds % 60).padStart(2, '0');
+                document.getElementById('recordingTimerText').textContent = `${m}:${s}`;
+            }, 1000);
+
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = (ev) => {
+                        if (ev.data.size > 0) recordedChunks.push(ev.data);
+                    };
+                    mediaRecorder.start();
+                }
+            } catch (err) {
+                mediaRecorder = null;
+            }
+        }
+
+        function cancelVoiceRecording() {
+            clearInterval(recordingTimer);
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stream.getTracks().forEach(t => t.stop());
+                mediaRecorder.stop();
+            }
+            mediaRecorder = null;
+            recordedChunks = [];
+            document.getElementById('voiceRecordingBar').classList.add('hidden');
+            document.getElementById('messageComposerBar').classList.remove('hidden');
+        }
+
+        function stopAndSendVoiceRecording() {
+            clearInterval(recordingTimer);
+            const m = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+            const s = String(Math.max(1, recordingSeconds % 60)).padStart(2, '0');
+            const durStr = `${m}:${s}`;
+
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                const rec = mediaRecorder;
+                rec.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        pushNewMessage({ type: 'voice', duration: durStr, dataUrl: blob.size <= 700 * 1024 ? reader.result : '' });
+                    };
+                    reader.readAsDataURL(blob);
+                };
+                rec.stream.getTracks().forEach(t => t.stop());
+                rec.stop();
+            } else {
+                pushNewMessage({ type: 'voice', duration: durStr, dataUrl: '' });
+            }
+
+            mediaRecorder = null;
+            document.getElementById('voiceRecordingBar').classList.add('hidden');
+            document.getElementById('messageComposerBar').classList.remove('hidden');
+        }
+
+        // ==================== 8. إرسال الرسائل والمجموعات ====================
+        function pushNewMessage(payload) {
+            const me = AppState.currentUser;
+            const chatId = AppState.activeChatId;
+            if (!me || !chatId) return;
+
+            const msg = {
+                id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                senderId: me.id,
+                senderName: me.name,
+                createdAtMs: Date.now(),
+                ...payload
+            };
+
+            if (!AppState.messagesMap[chatId]) AppState.messagesMap[chatId] = [];
+            AppState.messagesMap[chatId].push(msg);
+
+            const summary = payload.type === 'image' ? '🖼️ صورة مرفقة'
+                : payload.type === 'file' ? `📄 ملف: ${payload.fileName}`
+                : payload.type === 'voice' ? `🎤 رسالة صوتية (${payload.duration})`
+                : payload.text;
+
+            const chat = AppState.chats.find(c => c.id === chatId);
+            if (chat) {
+                chat.lastMessageText = summary;
+                chat.updatedAt = Date.now();
+            }
+
+            saveAll();
+            renderMessagesFeed();
+            renderSidebarList();
+
+            if (typeof AppState.cloudSyncFn === 'function') {
+                AppState.cloudSyncFn('message', { chatId, msg, chat });
+            }
+        }
+
+        function handleSendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('messageTextInput');
+            const text = input.value.trim();
+            if (!text && !pendingAttachment) return;
+
+            const payload = pendingAttachment ? { ...pendingAttachment, text } : { type: 'text', text };
+            input.value = '';
+            clearAttachment();
+            pushNewMessage(payload);
+        }
+
+        function openCreateGroupModal() {
+            const me = AppState.currentUser;
+            const checklist = document.getElementById('groupMembersChecklist');
+            const candidates = AppState.users.filter(u => u.id !== me.id);
+
+            checklist.innerHTML = candidates.map(u => `
+                <label class="checklist-row">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" name="grpMember" value="${esc(u.id)}" style="width:16px;height:16px;accent-color:#1e3a8a;">
+                        <span style="font-size:13px;font-weight:700;">${esc(u.name)}</span>
+                    </div>
+                    ${u.role === 'professor' ? '<span class="badge-prof">أستاذ</span>' : '<span class="badge-stud">طالب</span>'}
+                </label>
+            `).join('');
+
+            document.getElementById('newGroupName').value = '';
+            document.getElementById('newGroupDesc').value = '';
+            document.getElementById('createGroupModal').classList.remove('hidden');
+        }
+
+        function closeCreateGroupModal() {
+            document.getElementById('createGroupModal').classList.add('hidden');
+        }
+
+        function handleCreateGroup(e) {
+            e.preventDefault();
+            const me = AppState.currentUser;
+            const name = document.getElementById('newGroupName').value.trim();
+            const description = document.getElementById('newGroupDesc').value.trim() || 'مجموعة دراسية أكاديمية';
+            const selected = Array.from(document.querySelectorAll('input[name="grpMember"]:checked')).map(c => c.value);
+
+            if (selected.length === 0) {
+                showToast('اختر طالباً أو أستاذاً واحداً على الأقل');
+                return;
+            }
+
+            const groupId = 'group_' + Date.now();
+            const newGroup = {
+                id: groupId,
+                type: 'group',
+                name,
+                description,
+                members: [me.id, ...selected],
+                pinnedText: '',
+                lastMessageText: `قام ${me.name} بإنشاء المجموعة`,
+                updatedAt: Date.now()
+            };
+
+            AppState.chats.push(newGroup);
+            saveAll();
+            closeCreateGroupModal();
+            openChat(groupId);
+            pushNewMessage({ type: 'text', text: `تم إنشاء مجموعة "${name}" بنجاح. أهلاً بالجميع!` });
+            showToast('تم إنشاء المجموعة بنجاح');
+        }
+
+        function openGroupMembersModal() {
+            const chat = AppState.chats.find(c => c.id === AppState.activeChatId);
+            if (!chat || chat.type !== 'group') return;
+
+            document.getElementById('groupMembersModalTitle').textContent = `أعضاء: ${chat.name}`;
+            const listEl = document.getElementById('currentGroupMembersList');
+            listEl.innerHTML = chat.members.map(uid => {
+                const u = getUserById(uid);
+                return `
+                    <div class="checklist-row" style="cursor:default;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="avatar-circle" style="width:30px;height:30px;font-size:11px;background-color:${esc(u.color)}">${esc(getInitials(u.name))}</div>
+                            <div>
+                                <div style="font-size:12.5px;font-weight:800;">${esc(u.name)}</div>
+                                <div style="font-size:10.5px;color:#64748b;">${esc(u.department)}</div>
+                            </div>
+                        </div>
+                        ${u.role === 'professor' ? '<span class="badge-prof">أستاذ</span>' : '<span class="badge-stud">طالب</span>'}
+                    </div>
+                `;
+            }).join('');
+
+            const nonMembers = AppState.users.filter(u => !chat.members.includes(u.id));
+            const addSec = document.getElementById('addMemberSection');
+            const selectEl = document.getElementById('addMemberSelect');
+
+            if (nonMembers.length > 0) {
+                addSec.classList.remove('hidden');
+                selectEl.innerHTML = nonMembers.map(u => `<option value="${esc(u.id)}">${esc(u.name)} (${u.role === 'professor' ? 'أستاذ' : 'طالب'})</option>`).join('');
+            } else {
+                addSec.classList.add('hidden');
+            }
+
+            document.getElementById('groupMembersModal').classList.remove('hidden');
+        }
+
+        function closeGroupMembersModal() {
+            document.getElementById('groupMembersModal').classList.add('hidden');
+        }
+
+        function handleAddMemberToGroup() {
+            const chat = AppState.chats.find(c => c.id === AppState.activeChatId);
+            const newUid = document.getElementById('addMemberSelect').value;
+            if (!chat || !newUid) return;
+
+            chat.members.push(newUid);
+            saveAll();
+            renderChatHeader();
+            const added = getUserById(newUid);
+            pushNewMessage({ type: 'text', text: `تمت إضافة ${added.name} إلى المجموعة.` });
+            closeGroupMembersModal();
+            showToast(`تمت إضافة ${added.name}`);
+        }
+
+        // تشغيل التهيئة الفورية فور تحميل الصفحة
+        renderPresetLoginButtons();
+    </script>
+
+    <!-- ==================== 8. ربط Firebase اختياري وآمن بالخلفية ==================== -->
+    <script type="module">
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                const cfg = JSON.parse(__firebase_config);
+                if (cfg && cfg.apiKey) {
+                    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+                    const { getAuth, signInAnonymously, signInWithCustomToken } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+                    const { getFirestore, doc, setDoc, collection, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'academic-chat-default';
+                    const app = initializeApp(cfg);
+                    const auth = getAuth(app);
+                    const db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    const dot = document.getElementById('cloudDot');
+                    const txt = document.getElementById('cloudText');
+                    if (dot && txt) {
+                        dot.style.background = '#10b981';
+                        txt.textContent = 'متصل سحابياً (مزامنة فورية)';
+                    }
+
+                    AppState.cloudSyncFn = async (kind, data) => {
+                        try {
+                            if (kind === 'user') {
+                                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', data.id), data, { merge: true });
+                            } else if (kind === 'message') {
+                                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'chats', data.chatId, 'messages', data.msg.id), data.msg, { merge: true });
+                                if (data.chat) {
+                                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'chats', data.chatId), data.chat, { merge: true });
+                                }
+                            }
+                        } catch (e) {}
+                    };
+
+                    onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'chats'), (snap) => {
+                        snap.docs.forEach(d => {
+                            const c = { id: d.id, ...d.data() };
+                            const idx = AppState.chats.findIndex(x => x.id === c.id);
+                            if (idx >= 0) AppState.chats[idx] = { ...AppState.chats[idx], ...c };
+                            else AppState.chats.push(c);
+                        });
+                        saveAll();
+                        if (AppState.currentUser) renderSidebarList();
+                    }, () => {});
+                }
+            }
+        } catch (err) {
+            // يستمر التطبيق بالعمل محلياً بسلاسة تامة
+        }
+    </script>
+</body>
+</html>
